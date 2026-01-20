@@ -7,7 +7,7 @@ import {
   faFileInvoiceDollar, faCalendarCheck, faUser,
   faEllipsisV, faUsers, faCheckDouble, faFileCsv, 
   faBullhorn, faSitemap, faTable, faLock, faUserShield, faBox, faTicketAlt,
-  faProjectDiagram // <--- IMPORT ICON BARU
+  faProjectDiagram 
 } from '@fortawesome/free-solid-svg-icons';
 
 // Import Logo
@@ -145,7 +145,8 @@ const Sidebar = () => {
             )}
 
             {/* HR Admin Section */}
-            {(hasPerm('manage_employees') || hasPerm('create_payroll') || hasPerm('approve_requests') || hasPerm('manage_tickets')) && (
+            {/* PERBAIKAN: Menambahkan hasPerm('manage_projects') di sini agar menu tidak tersembunyi */}
+            {(hasPerm('manage_employees') || hasPerm('create_payroll') || hasPerm('approve_requests') || hasPerm('manage_tickets') || hasPerm('manage_projects')) && (
                 <>
                     <div className="border-t border-gray-100 my-4"></div>
                     <p className="px-4 text-xs font-bold text-indigo-500 uppercase tracking-widest mb-2">
@@ -164,8 +165,7 @@ const Sidebar = () => {
                         </Link>
                     )}
 
-                    {/* MENU BARU: MASTER PROJECT */}
-                    {/* Muncul jika punya akses manage_tickets atau Super Admin */}
+                    {/* PERBAIKAN: MASTER PROJECT LINK */}
                     {(hasPerm('manage_tickets') || hasPerm('manage_projects')) && (
                         <Link to="/admin/projects" className={`flex items-center px-4 py-3 rounded-xl transition-all duration-200 font-medium text-base ${isActive('/admin/projects')}`}>
                             <FontAwesomeIcon icon={faProjectDiagram} className="w-5 text-center mr-3" /> Master Project

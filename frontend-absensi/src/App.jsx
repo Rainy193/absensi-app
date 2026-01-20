@@ -5,12 +5,12 @@ import ScrollToTop from './components/ScrollToTop';
 // --- IMPORT PAGES (UMUM / KARYAWAN) ---
 import Login from "./Login";
 import Dashboard from "./Dashboard";
-import Attendance from "./Attendance";     // Absensi
-import Overtime from "./Overtime";         // Lembur
-import Leaves from "./Leaves";             // Cuti
-import Reimbursement from "./Reimbursement"; // Keuangan
-import Profile from "./Profile";           // Edit Profile
-import MyPayslips from "./MyPayslips";     // [BARU] Slip Gaji Saya
+import Attendance from "./Attendance";     
+import Overtime from "./Overtime";         
+import Leaves from "./Leaves";             
+import Reimbursement from "./Reimbursement"; 
+import Profile from "./Profile";           
+import MyPayslips from "./MyPayslips";     
 import Assets from "./Assets";
 import Tickets from "./Tickets";
 
@@ -20,8 +20,8 @@ import Approvals from "./pages/hr/Approvals";
 import RecapAttendance from "./pages/hr/RecapAttendance";
 import ManageEvents from "./pages/hr/ManageEvents";
 import DepartmentList from "./pages/hr/DepartmentList";
-import CreatePayslip from "./pages/hr/CreatePayslip"; // [BARU] Input Gaji
-import Projects from "./pages/admin/Project"; 
+import CreatePayslip from "./pages/hr/CreatePayslip"; 
+import Projects from "./pages/admin/Projects"; // Pastikan nama file aslinya benar (Project.jsx atau Projects.jsx)
 
 import ManageAccess from "./pages/admin/ManageAccess";
 
@@ -58,12 +58,14 @@ function App() {
             <Route path="/hr/approvals" element={<Approvals />} />
             <Route path="/hr/attendance-recap" element={<RecapAttendance />} />
             <Route path="/hr/events" element={<ManageEvents />} />
-            <Route path="/admin/Project" element={<Projects />} />
+            
+            {/* PERBAIKAN DISINI: Ubah path jadi lowercase dan plural agar sama dengan Sidebar */}
+            <Route path="/admin/projects" element={<Projects />} />
             
             {/* Route Input Gaji (Baru) */}
             <Route path="/hr/payroll/create" element={<CreatePayslip />} />
 
-            {/* Route Departemen (Sesuaikan dengan Sidebar) */}
+            {/* Route Departemen */}
             <Route path="/departments" element={<DepartmentList />} /> 
             <Route path="/assets" element={<Assets />} />
             <Route path="/admin/access-control" element={<ManageAccess />} />
