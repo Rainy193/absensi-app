@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* src/index.css */
+
+/* Memaksa tombol SweetAlert2 agar punya warna background */
+div:where(.swal2-container) button:where(.swal2-styled).swal2-confirm {
+  background-color: #2563eb !important; /* Warna Biru (Tailwind blue-600) */
+  color: white !important;
+  box-shadow: 0 0 0 0 transparent !important; /* Hapus glow focus aneh jika ada */
+}
+
+div:where(.swal2-container) button:where(.swal2-styled).swal2-cancel {
+  background-color: #dc2626 !important; /* Warna Merah (Tailwind red-600) */
+  color: white !important;
+}
+
+/* Opsional: Mempercantik tombol agar sesuai tema rounded */
+div:where(.swal2-container) button:where(.swal2-styled) {
+    border-radius: 0.5rem !important; /* Rounded-lg */
+    padding: 0.6em 1.5em !important;
+    font-weight: 600 !important;
+}

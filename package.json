@@ -1,0 +1,34 @@
+{
+  "name": "absensi-app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.1.0",
+    "@fortawesome/free-solid-svg-icons": "^7.1.0",
+    "@fortawesome/react-fontawesome": "^3.1.1",
+    "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
+    "body-parser": "^2.2.1",
+    "chart.js": "^4.5.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "lucide-react": "^0.561.0",
+    "multer": "^2.0.2",
+    "pg": "^8.16.3",
+    "react-chartjs-2": "^5.3.1",
+    "react-router-dom": "^7.10.1",
+    "recharts": "^3.6.0",
+    "sweetalert2": "^11.26.10",
+    "xlsx": "^0.18.5"
+  }
+}
