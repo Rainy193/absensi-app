@@ -5,22 +5,29 @@ import Swal from 'sweetalert2';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faUser, faEnvelope, faPhone, faMapMarkerAlt, 
-  faIdCard, faBriefcase, faEdit, faTimes, faSave, faBuilding
+  faIdCard, faBriefcase, faEdit, faTimes, faSave, faBuilding,
+  faLock, faKey // <--- Tambahan Icon
 } from '@fortawesome/free-solid-svg-icons';
 
 const Profile = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   
-  // State untuk Modal Edit
+  // --- STATE EDIT PROFILE ---
   const [showModal, setShowModal] = useState(false);
-  
-  // State untuk Form Edit
   const [formData, setFormData] = useState({
       name: '', no_hp: '', alamat: '', fotoFile: null
   });
   const [previewImage, setPreviewImage] = useState(null);
   const fileInputRef = useRef(null);
+
+  // --- STATE GANTI PASSWORD (BARU) ---
+  const [passwords, setPasswords] = useState({
+    old_password: "",
+    new_password: "",
+    confirm_password: ""
+  });
+  const [passLoading, setPassLoading] = useState(false);
 
   // --- FETCH DATA ---
   useEffect(() => {
@@ -39,7 +46,7 @@ const Profile = () => {
     }
   };
 
-  // --- HANDLERS ---
+  // --- HANDLERS EDIT PROFILE ---
   const handleOpenModal = () => {
       setFormData({
           name: user.name || user.full_name || '', 
@@ -62,7 +69,7 @@ const Profile = () => {
   const handleSaveChanges = async (e) => {
       e.preventDefault();
       try {
-          setShowModal(false); // Tutup modal biar UX enak
+          setShowModal(false); 
           
           Swal.fire({
               title: 'Menyimpan...',
@@ -70,7 +77,6 @@ const Profile = () => {
               didOpen: () => Swal.showLoading()
           });
 
-          // 1. Siapkan FormData
           const dataToSend = new FormData();
           dataToSend.append('name', formData.name);
           dataToSend.append('no_hp', formData.no_hp);
@@ -80,14 +86,10 @@ const Profile = () => {
             dataToSend.append('foto', formData.fotoFile);
           }
 
-          // 2. Kirim Request
           const res = await api.put('/users/profile', dataToSend, {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
+            headers: { "Content-Type": "multipart/form-data" },
           });
           
-          // 3. Update State & LocalStorage
           setUser(res.data.user);
           localStorage.setItem('user', JSON.stringify(res.data.user));
 
@@ -101,8 +103,43 @@ const Profile = () => {
       } catch (error) {
           console.error(error);
           Swal.fire('Gagal', 'Terjadi kesalahan server.', 'error');
-          setShowModal(true); // Buka modal lagi kalau gagal
+          setShowModal(true);
       }
+  };
+
+  // --- HANDLERS GANTI PASSWORD (BARU) ---
+  const handlePasswordInput = (e) => {
+    setPasswords({ ...passwords, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmitPassword = async (e) => {
+    e.preventDefault();
+
+    // 1. Validasi Frontend
+    if (passwords.new_password !== passwords.confirm_password) {
+        return Swal.fire("Gagal", "Konfirmasi password baru tidak cocok!", "error");
+    }
+    if (passwords.new_password.length < 6) {
+        return Swal.fire("Gagal", "Password baru minimal 6 karakter!", "warning");
+    }
+
+    setPassLoading(true);
+    try {
+        // 2. Kirim Request
+        await api.post("/auth/change-password", {
+            old_password: passwords.old_password,
+            new_password: passwords.new_password
+        });
+
+        Swal.fire("Sukses", "Password berhasil diubah! Silakan login ulang nanti.", "success");
+        setPasswords({ old_password: "", new_password: "", confirm_password: "" }); // Reset form
+
+    } catch (err) {
+        const msg = err.response?.data?.message || "Terjadi kesalahan server";
+        Swal.fire("Gagal", msg, "error");
+    } finally {
+        setPassLoading(false);
+    }
   };
 
   if (loading) return <div className="flex h-screen items-center justify-center text-gray-500">Loading Profile...</div>;
@@ -120,7 +157,7 @@ const Profile = () => {
         <div className="flex justify-between items-center mb-8">
             <div>
                 <h1 className="text-3xl font-bold text-gray-900">Profil Saya</h1>
-                <p className="text-gray-500">Kelola informasi pribadi dan akun Anda.</p>
+                <p className="text-gray-500">Kelola informasi pribadi dan keamanan akun.</p>
             </div>
             <button 
                 onClick={handleOpenModal}
@@ -130,8 +167,8 @@ const Profile = () => {
             </button>
         </div>
 
-        {/* --- VIEW ONLY MODE (KARTU UTAMA) --- */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        {/* --- KARTU 1: VIEW PROFIL --- */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-8">
             <div className="h-32 bg-gradient-to-r from-blue-600 to-indigo-700"></div>
             
             <div className="px-8 pb-8">
@@ -155,10 +192,9 @@ const Profile = () => {
                     <p className="text-gray-500 font-medium">{user.role}</p>
                 </div>
 
-                {/* Grid Info Details (DITAMBAHKAN NIK & DEPT DISINI) */}
+                {/* Grid Info Details */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     
-                    {/* INFO NIK (BARU) */}
                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg"><FontAwesomeIcon icon={faIdCard}/></div>
@@ -167,7 +203,6 @@ const Profile = () => {
                         <p className="text-lg font-mono font-semibold text-gray-900 pl-11">{user.nik || '-'}</p>
                     </div>
 
-                    {/* INFO DEPARTEMEN (BARU) */}
                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-yellow-100 text-yellow-600 rounded-lg"><FontAwesomeIcon icon={faBuilding}/></div>
@@ -176,7 +211,6 @@ const Profile = () => {
                         <p className="text-lg font-semibold text-gray-900 pl-11">{user.department || '-'}</p>
                     </div>
 
-                    {/* INFO EMPLOYEE ID */}
                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-blue-100 text-blue-600 rounded-lg"><FontAwesomeIcon icon={faBriefcase}/></div>
@@ -185,7 +219,6 @@ const Profile = () => {
                         <p className="text-lg font-semibold text-gray-900 pl-11">{user.employee_id || '-'}</p>
                     </div>
 
-                    {/* EMAIL */}
                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-purple-100 text-purple-600 rounded-lg"><FontAwesomeIcon icon={faEnvelope}/></div>
@@ -194,7 +227,6 @@ const Profile = () => {
                         <p className="text-lg font-semibold text-gray-900 pl-11 truncate">{user.email}</p>
                     </div>
 
-                    {/* KONTAK */}
                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-green-100 text-green-600 rounded-lg"><FontAwesomeIcon icon={faPhone}/></div>
@@ -203,7 +235,6 @@ const Profile = () => {
                         <p className="text-lg font-semibold text-gray-900 pl-11">{user.no_hp || '-'}</p>
                     </div>
 
-                    {/* ALAMAT */}
                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 bg-orange-100 text-orange-600 rounded-lg"><FontAwesomeIcon icon={faMapMarkerAlt}/></div>
@@ -212,6 +243,75 @@ const Profile = () => {
                         <p className="text-lg font-semibold text-gray-900 pl-11">{user.alamat || '-'}</p>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        {/* --- KARTU 2: GANTI PASSWORD (BARU) --- */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex items-center gap-3">
+                <div className="p-2 bg-red-100 text-red-600 rounded-lg">
+                    <FontAwesomeIcon icon={faLock} />
+                </div>
+                <h3 className="text-lg font-bold text-gray-800">Keamanan Akun</h3>
+            </div>
+            
+            <div className="p-8">
+                <form onSubmit={handleSubmitPassword} className="max-w-2xl">
+                    <div className="mb-4">
+                        <label className="block text-sm font-bold text-gray-700 mb-2">Password Lama</label>
+                        <div className="relative">
+                            <span className="absolute left-3 top-3 text-gray-400">
+                                <FontAwesomeIcon icon={faKey} />
+                            </span>
+                            <input 
+                                type="password" 
+                                name="old_password"
+                                value={passwords.old_password}
+                                onChange={handlePasswordInput}
+                                className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition"
+                                placeholder="Masukkan password saat ini"
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">Password Baru</label>
+                            <input 
+                                type="password" 
+                                name="new_password"
+                                value={passwords.new_password}
+                                onChange={handlePasswordInput}
+                                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition"
+                                placeholder="Minimal 6 karakter"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-bold text-gray-700 mb-2">Konfirmasi Password Baru</label>
+                            <input 
+                                type="password" 
+                                name="confirm_password"
+                                value={passwords.confirm_password}
+                                onChange={handlePasswordInput}
+                                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition"
+                                placeholder="Ulangi password baru"
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                        <button 
+                            type="submit" 
+                            disabled={passLoading}
+                            className="bg-gray-900 hover:bg-black text-white px-6 py-2.5 rounded-xl font-bold transition shadow-lg flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {passLoading ? "Memproses..." : "Ganti Password"}
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
 

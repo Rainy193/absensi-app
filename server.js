@@ -11,6 +11,7 @@ const { verifyToken, verifyHR } = require('./src/middleware/authMiddleware');
 
 // --- IMPORT CONTROLLERS ---
 const authController = require('./src/controllers/authController');
+const authRoutes = require('./src/routes/authRoutes');
 const attendanceController = require('./src/controllers/attendanceController');
 const dashboardController = require('./src/controllers/dashboardController');
 const overtimeController = require('./src/controllers/overtimeController');
@@ -136,6 +137,7 @@ app.use('/api/ticket-categories', categoryRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/auth', authRoutes);
 
 // Jalankan Server
 app.listen(port, () => {

@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # 1. Database
+  db:
+    image: postgres:15-alpine
+    container_name: absensi_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password_rahasia_db  # Ganti password ini
+      POSTGRES_DB: absensi_app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  # 2. Backend
+  backend:
+    build: ./backend  # Pastikan nama folder backend Anda benar
+    container_name: absensi_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_USER=postgres
+      - DB_PASSWORD=password_rahasia_db # Samakan dengan atas
+      - DB_NAME=absensi_app
+      - DB_HOST=db  # PENTING: Jangan localhost, tapi 'db'
+      - DB_PORT=5432
+      - JWT_SECRET=rahasia_negara_api
+      - PORT=3000
+    depends_on:
+      - db
+    volumes:
+      - ./uploads_data:/app/uploads # Supaya foto tidak hilang saat restart
+
+  # 3. Frontend
+  frontend:
+    build: ./frontend # Pastikan nama folder frontend Anda benar
+    container_name: absensi_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

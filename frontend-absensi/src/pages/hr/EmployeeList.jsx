@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { 
     faPlus, faSearch, faTimes, faSave, 
-    faTrash, faEdit, faCheckCircle, faBan 
+    faTrash, faEdit, faCheckCircle, faBan, faKey // <--- Tambah Icon Kunci
 } from "@fortawesome/free-solid-svg-icons";
 
 const EmployeeList = () => {
@@ -18,22 +18,22 @@ const EmployeeList = () => {
   const [isEditMode, setIsEditMode] = useState(false); 
   const [editId, setEditId] = useState(null);
 
-  // Form Data (Disesuaikan dengan Backend Baru)
+  // Form Data
   const [formData, setFormData] = useState({
-      nik: '',           // Baru
+      nik: '',          
       full_name: '', 
       email: '', 
       password: '', 
-      role: 'Staff',     // Default Staff
-      department: ''     // Baru (string department)
+      role: 'Staff',    
+      department: ''    
   });
 
-  // State untuk Daftar Departemen dari Database
+  // State Departemen
   const [dbDepartments, setDbDepartments] = useState([]);
 
   useEffect(() => {
     fetchEmployees();
-    fetchDepartments(); // Panggil fungsi fetch department
+    fetchDepartments(); 
   }, []);
 
   const fetchEmployees = async () => {
@@ -47,28 +47,24 @@ const EmployeeList = () => {
     }
   };
 
-  // Fungsi baru untuk mengambil list departemen
   const fetchDepartments = async () => {
     try {
-        const res = await api.get("/departments"); // Pastikan endpoint ini sesuai dengan backend Anda
+        const res = await api.get("/departments");
         setDbDepartments(res.data);
     } catch (error) {
-        console.error("Gagal load departemen", error);
-        // Fallback jika API gagal (opsional)
         setDbDepartments([]); 
     }
   };
 
-  // --- HANDLERS ---
+  // --- HANDLERS UTAMA ---
 
-  // 1. Handle Submit
+  // 1. Submit Form (Create / Edit)
   const handleSubmit = async (e) => {
       e.preventDefault();
       try {
           Swal.fire({ title: 'Menyimpan...', didOpen: () => Swal.showLoading() });
           
           if (isEditMode) {
-              // Mode Edit
               await api.put(`/hr/employees/${editId}`, {
                   nik: formData.nik,
                   full_name: formData.full_name,
@@ -78,9 +74,8 @@ const EmployeeList = () => {
               });
               Swal.fire('Berhasil', 'Data karyawan diperbarui.', 'success');
           } else {
-              // Mode Tambah Baru (Create Employee)
               await api.post("/hr/employees", formData); 
-              Swal.fire('Berhasil', 'Karyawan baru terdaftar (Status: Inactive).', 'success');
+              Swal.fire('Berhasil', 'Karyawan baru terdaftar.', 'success');
           }
           
           closeModal();
@@ -92,7 +87,7 @@ const EmployeeList = () => {
       }
   };
 
-  // 2. Handle Delete
+  // 2. Delete Employee
   const handleDelete = (id, name) => {
       Swal.fire({
           title: `Hapus ${name}?`,
@@ -114,12 +109,11 @@ const EmployeeList = () => {
       });
   };
 
-  // 3. Handle Aktivasi
+  // 3. Toggle Status (Active/Inactive)
   const handleToggleStatus = async (id, currentStatus) => {
       const action = currentStatus ? "Non-aktifkan" : "Aktifkan";
       try {
           await api.patch(`/hr/employees/${id}/status`);
-          // Optimistic UI Update
           setEmployees(employees.map(emp => 
               emp.id === id ? { ...emp, is_active: !currentStatus } : emp
           ));
@@ -134,7 +128,41 @@ const EmployeeList = () => {
       }
   };
 
-  // 4. Buka Modal Edit
+  // 4. RESET PASSWORD (FITUR BARU)
+  const handleResetPassword = (emp) => {
+    Swal.fire({
+      title: `Reset Password: ${emp.name}`,
+      text: "Masukkan password baru untuk user ini:",
+      input: 'text', 
+      inputPlaceholder: 'Contoh: 123456',
+      showCancelButton: true,
+      confirmButtonText: 'Reset Password',
+      confirmButtonColor: '#d33',
+      cancelButtonText: 'Batal',
+      preConfirm: (pass) => {
+          if (!pass || pass.length < 6) {
+              Swal.showValidationMessage('Password minimal 6 karakter');
+          }
+          return pass;
+      }
+    }).then(async (result) => {
+      if (result.isConfirmed && result.value) {
+        try {
+            // Panggil API Backend (Auth Routes)
+            await api.post("/auth/admin/force-reset-password", { 
+                user_id: emp.id, 
+                new_password: result.value 
+            });
+
+            Swal.fire("Berhasil", "Password karyawan telah diubah.", "success");
+        } catch (err) {
+            Swal.fire("Gagal", err.response?.data?.message || "Terjadi kesalahan server.", "error");
+        }
+      }
+    });
+  };
+
+  // --- MODAL HANDLERS ---
   const openEditModal = (emp) => {
       setIsEditMode(true);
       setEditId(emp.id);
@@ -144,7 +172,7 @@ const EmployeeList = () => {
           email: emp.email,
           role: emp.role,
           department: emp.department || '',
-          password: '' // Password kosong saat edit
+          password: '' 
       });
       setShowModal(true);
   };
@@ -244,12 +272,26 @@ const EmployeeList = () => {
                                 </td>
                                 <td className="p-4 text-center">
                                     <div className="flex justify-center gap-2">
-                                        <button onClick={() => openEditModal(emp)} className="w-8 h-8 rounded-lg bg-gray-100 text-blue-600 hover:bg-blue-100 transition flex items-center justify-center">
+                                        
+                                        {/* EDIT BUTTON */}
+                                        <button onClick={() => openEditModal(emp)} className="w-8 h-8 rounded-lg bg-gray-100 text-blue-600 hover:bg-blue-100 transition flex items-center justify-center" title="Edit Data">
                                             <FontAwesomeIcon icon={faEdit} size="sm" />
                                         </button>
-                                        <button onClick={() => handleDelete(emp.id, emp.name)} className="w-8 h-8 rounded-lg bg-gray-100 text-red-500 hover:bg-red-100 transition flex items-center justify-center">
+
+                                        {/* RESET PASSWORD BUTTON (BARU) */}
+                                        <button 
+                                            onClick={() => handleResetPassword(emp)} 
+                                            className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 hover:bg-orange-200 transition flex items-center justify-center"
+                                            title="Reset Password"
+                                        >
+                                            <FontAwesomeIcon icon={faKey} size="sm" />
+                                        </button>
+
+                                        {/* DELETE BUTTON */}
+                                        <button onClick={() => handleDelete(emp.id, emp.name)} className="w-8 h-8 rounded-lg bg-red-100 text-red-500 hover:bg-red-200 transition flex items-center justify-center" title="Hapus User">
                                             <FontAwesomeIcon icon={faTrash} size="sm" />
                                         </button>
+
                                     </div>
                                 </td>
                             </tr>
@@ -261,15 +303,14 @@ const EmployeeList = () => {
 
         {/* --- MODAL FORM --- */}
         {showModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fadeIn">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
+                <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
                     <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                         <h3 className="text-lg font-bold">{isEditMode ? "Edit Pegawai" : "Tambah Pegawai Baru"}</h3>
                         <button onClick={closeModal}><FontAwesomeIcon icon={faTimes} className="text-gray-400 hover:text-red-500"/></button>
                     </div>
                     <form onSubmit={handleSubmit} className="p-6 space-y-4">
                         
-                        {/* ID Pegawai (Info Saja) */}
                         {!isEditMode && (
                             <div className="p-3 bg-blue-50 text-blue-800 rounded-xl text-sm font-bold border border-blue-100 text-center">
                                 ID Karyawan (SIBPP-XXX) akan digenerate otomatis.
@@ -277,7 +318,7 @@ const EmployeeList = () => {
                         )}
 
                         <div>
-                            <label className="text-xs font-bold text-gray-500 uppercase">NIK (Nomor Induk Kependudukan)</label>
+                            <label className="text-xs font-bold text-gray-500 uppercase">NIK</label>
                             <input 
                                 type="text" 
                                 required 
@@ -294,6 +335,7 @@ const EmployeeList = () => {
                                 <select className="w-full p-2 border rounded-lg bg-white" value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}>
                                     <option value="Staff">Staff</option>
                                     <option value="HR">HR/Admin</option>
+                                    <option value="Super Admin">Super Admin</option>
                                 </select>
                             </div>
                             
@@ -310,9 +352,6 @@ const EmployeeList = () => {
                                         <option key={dept.id} value={dept.name}>{dept.name}</option>
                                     ))}
                                 </select>
-                                <p className="text-[10px] text-gray-400 mt-1">
-                                    *Opsional: Tambah departemen di menu "Departemen"
-                                </p>
                             </div>
                         </div>
 
@@ -328,7 +367,6 @@ const EmployeeList = () => {
                                 value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
                         </div>
 
-                        {/* Password hanya muncul saat Add New */}
                         {!isEditMode && (
                             <div>
                                 <label className="text-xs font-bold text-gray-500 uppercase">Password Awal</label>
